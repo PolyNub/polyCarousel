@@ -57,6 +57,7 @@
     Input28 = InstanceInput { SourceOp = "CarouselEngine", Source = "Loop", Name = "Loop", Page = "Motion", },
     WrapFade = InstanceInput { SourceOp = "CarouselEngine", Source = "WrapFade", Name = "Fade at wrap", Page = "Motion", },
     Hover = InstanceInput { SourceOp = "CarouselEngine", Source = "Hover", Name = "Wave Hover", Page = "Motion", },
+    ContinuousWave = InstanceInput { SourceOp = "CarouselEngine", Source = "ContinuousWave", Name = "Continuous wave", Page = "Motion", },
     WaveAmp = InstanceInput { SourceOp = "CarouselEngine", Source = "WaveAmp", Name = "Wave amplitude", Page = "Motion", },
     WaveSpeed = InstanceInput { SourceOp = "CarouselEngine", Source = "WaveSpeed", Name = "Wave cycles per clip", Page = "Motion", },
     WaveCount = InstanceInput { SourceOp = "CarouselEngine", Source = "WaveCount", Name = "Waves across items", Page = "Motion", },
@@ -85,6 +86,7 @@
     Input49 = InstanceInput { SourceOp = "CarouselEngine", Source = "Shrink", Name = "Scale falloff", Page = "Style", },
     Input50 = InstanceInput { SourceOp = "CarouselEngine", Source = "Mirror", Name = "Reflection", Page = "Style", },
     Input51 = InstanceInput { SourceOp = "CarouselEngine", Source = "ZoomActive", Name = "Active enlargement", Page = "Style", },
+    ScaleEase = InstanceInput { SourceOp = "CarouselEngine", Source = "ScaleEase", Name = "Scale easing", Page = "Style", },
     Input52 = InstanceInput { SourceOp = "CarouselEngine", Source = "LightActive", Name = "Active brightness", Page = "Style", },
     Input53 = InstanceInput { SourceOp = "CarouselEngine", Source = "DimAway", Name = "Inactive dim", Page = "Style", },
     Input54 = InstanceInput { SourceOp = "CarouselEngine", Source = "MonoAway", Name = "Inactive desaturation", Page = "Style", },
@@ -284,6 +286,7 @@
 |Motion|Loop|Turn off to travel to the last item once|
 |Motion|Fade at wrap|Fade at the ends of open layouts before cards wrap|
 |Motion|Wave Hover|Add a vertical wave to every layout|
+|Motion|Continuous wave|Off follows carousel position and pauses during holds. On keeps hovering independently|
 |Motion|Wave amplitude|Peak displacement as a fraction of frame height|
 |Motion|Wave cycles per clip|Use whole cycles for seamless loops. Negative reverses travel|
 |Motion|Waves across items|Phase spread across the entire set|
@@ -312,6 +315,7 @@
 |Style|Scale falloff|Reduce size per slot|
 |Style|Reflection|Faded reflection beneath the card|
 |Style|Active enlargement|Extra size at center|
+|Style|Scale easing|Soften active enlargement and scale falloff. Zero restores the original response|
 |Style|Active brightness|Extra gain at center|
 |Style|Inactive dim|Darken neighbors|
 |Style|Inactive desaturation|Remove color from neighbors|

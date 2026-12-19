@@ -49,6 +49,7 @@ local specs = {
   {"Motion","Loop","Loop",1,"check","Turn off to travel to the last item once"},
   {"Motion","WrapFade","Fade at wrap",0,"check","Fade at the ends of open layouts before cards wrap"},
   {"Motion","Hover","Wave Hover",0,"check","Add a vertical wave to every layout"},
+  {"Motion","ContinuousWave","Continuous wave",0,"check","Off follows carousel position and pauses during holds. On keeps hovering independently"},
   {"Motion","WaveAmp","Wave amplitude",0.05,"0,0.5","Peak displacement as a fraction of frame height"},
   {"Motion","WaveSpeed","Wave cycles per clip",2,"-12,12","Use whole cycles for seamless loops. Negative reverses travel"},
   {"Motion","WaveCount","Waves across items",1,"0,8","Phase spread across the entire set"},
@@ -77,6 +78,7 @@ local specs = {
   {"Style","Shrink","Scale falloff",0,"0,0.8","Reduce size per slot"},
   {"Style","Mirror","Reflection",0,"0,1","Faded reflection beneath the card"},
   {"Style","ZoomActive","Active enlargement",0,"0,1","Extra size at center"},
+  {"Style","ScaleEase","Scale easing",1,"0,1","Soften active enlargement and scale falloff. Zero restores the original response"},
   {"Style","LightActive","Active brightness",0,"0,1","Extra gain at center"},
   {"Style","DimAway","Inactive dim",0,"0,1","Darken neighbors"},
   {"Style","MonoAway","Inactive desaturation",0,"0,1","Remove color from neighbors"},
@@ -158,7 +160,7 @@ local shownFor={
  FanArc={9},FanTurn={9},EightHeight={10},SpiralTurns={11},SpiralInner={11},
  RibbonHeight={12},RibbonCycles={12},Straight={13},VertexCount={8}
 }
-local waveFields={WaveAmp=true,WaveSpeed=true,WaveCount=true,WavePhase=true,Damping=true}
+local waveFields={ContinuousWave=true,WaveAmp=true,WaveSpeed=true,WaveCount=true,WavePhase=true,Damping=true}
 local function visibleFor(id,mode)
  for _,m in ipairs(shownFor[id]) do if m==mode then return true end end
  return false
@@ -167,7 +169,7 @@ function Create()
  controls={}; media={}; labels={}
  self:AddInput(banner,"Brand",{LINKID_DataType="Text",INPID_InputControl="LabelControl",
   LBLC_MultiLine=true,IC_NoLabel=true,IC_NoReset=true,INP_External=false,INP_Passive=true,IC_ControlPage=-1})
- vertices={}; pathMode=2; pathLook=0; pathCount=5
+ vertices={}; pathMode=2; pathLook=0; pathCount=5; hoverOn=false; waveContinuous=false
  polygon=self:AddInput("Polygon Path","PolygonPath",{LINKID_DataType="Image",LINK_Main=26,INP_Required=false})
  canvas=self:AddInput("Canvas","Canvas",{LINKID_DataType="Image",LINK_Main=1})
  for i=1,12 do
@@ -191,7 +193,7 @@ function Create()
      for item in s[5]:gmatch("[^,]+") do table.insert(a,{CCS_AddString=item}) end
     end
     local id=s[2]
-    if id=="Mode" or id=="Look" or id=="VertexCount" or id=="Hover" then a.INP_DoNotifyChanged=true end
+    if id=="Mode" or id=="Look" or id=="VertexCount" or id=="Hover" or id=="ContinuousWave" then a.INP_DoNotifyChanged=true end
     if shownFor[id] then a.IC_Visible=visibleFor(id,2) end
     if waveFields[id] then a.IC_Visible=false end
     if s[2]=="VertexCount" then a.INP_Integer=true;a.IC_Visible=false end
@@ -213,9 +215,10 @@ function NotifyChanged(inp,param,time)
  if not param or not controls then return end
  if inp==controls.Mode then pathMode=param.Value
  elseif inp==controls.Look then pathLook=param.Value
- elseif inp==controls.Hover then
+ elseif inp==controls.Hover or inp==controls.ContinuousWave then
+  if inp==controls.Hover then hoverOn=param.Value==1 else waveContinuous=param.Value==1 end
   for id in pairs(waveFields) do
-   if controls[id] then controls[id]:SetAttrs({IC_Visible=param.Value==1}) end
+   if controls[id] then controls[id]:SetAttrs({IC_Visible=hoverOn and (id~="WaveSpeed" or waveContinuous)}) end
   end
   return
  elseif inp==controls.VertexCount then pathCount=param.Value
@@ -375,6 +378,19 @@ local function path(mode,d,n,i,c,w,h)
  if c.WrapFade==0 then alpha=1 end
  return {x,y,z,rot,yaw,alpha}
 end
+-- Ease size independently of the motion curve and colour weighting.
+local function scaleFactor(c,dist,n)
+ local active=sat(1-dist)
+ local strength=c.ScaleEase
+ local weight=mix(active,active*active*(3-2*active),strength)
+ -- Flatten the absolute-distance cusp at center and at the wrap seam.
+ -- The cubic joins the original slope half a slot away.
+ local edge=min(dist,n*.5-dist)
+ local t=sat(2*edge)
+ local adjustment=strength*edge*(1-t)^2
+ local falloffDistance=dist+(dist<n*.25 and -adjustment or adjustment)
+ return (1+c.ZoomActive*weight)/(1+c.Shrink*falloffDistance)
+end
 local function layout(c,items,W,H,f,len)
  local n=#items; local s=min(W,H); local cards={}
  if n==0 then return cards end
@@ -398,7 +414,12 @@ local function layout(c,items,W,H,f,len)
   local x=W*c.CX+P[1]+s*c.Drift*sin(phase)+w*c.JPos*jitter(1)
   local y=H*c.CY+P[2]+s*c.Drift*cos(phase)+w*c.JPos*jitter(2)
   if c.Hover==1 and c.WaveAmp>0 then
-   local angle=phase*c.WaveSpeed+math.rad(c.WavePhase)+2*pi*(i-1)*c.WaveCount/n
+   -- A static wave belongs to the path, so successive cards inherit the
+   -- same height at a given slot. Continuous mode retains the original timing.
+   local angle=math.rad(c.WavePhase)+2*pi*d*c.WaveCount/n
+   if c.ContinuousWave==1 then
+    angle=phase*c.WaveSpeed+math.rad(c.WavePhase)+2*pi*(i-1)*c.WaveCount/n
+   end
    y=y+H*c.WaveAmp*math.exp(-dist*c.Damping)*sin(angle)
   end
   local dx,dy=W*c.PX-x,H*c.PY-y
@@ -410,7 +431,7 @@ local function layout(c,items,W,H,f,len)
   gate=gate*gate*(3-2*gate)
   y=y+s*c.EnterY*(1-gate)
   local scale=c.ImageScale*c["Scale"..item.id]*(1+jitter(3)*c.JScale)*(1+near*c.NearBoost)
-  scale=scale*mix(c.EnterScale,1,gate)*(1+c.ZoomActive*active)/(1+c.Shrink*dist)
+  scale=scale*mix(c.EnterScale,1,gate)*scaleFactor(c,dist,n)
   local alpha=gate*P[6]/(1+c.FadeAway*dist)
   local angle=P[4]+math.rad(c.Roll+c.PerCard*(i-1)+c.JRot*jitter(4))
   cards[i]={x=x,y=y,w=w*scale,h=h*scale,z=P[3],rot=angle,yaw=P[5],a=alpha,

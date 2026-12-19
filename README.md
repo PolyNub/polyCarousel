@@ -6,7 +6,7 @@ Animate up to 12 images or clips in DaVinci Resolve. Draw a polygon in Fusion an
 
 **[Download polyCarousel.zip](https://github.com/PolyNub/polyCarousel/releases/latest/download/polyCarousel.zip)** · [Inspector reference](Source.md#inspector-reference) · [Polygon Path](#polygon-path)
 
-Designed for Resolve 19+. Version 1.0 was tested on Windows with Resolve Studio 21.1.1. The 1.1 additions have passed offline Lua tests. The package includes a standalone Fusion Fuse and an Edit page Title. No Python installation is needed to use either one.
+Designed for Resolve 19+. Version 1.1.1 was tested on Windows with Resolve Studio 21.1.1 using both the standalone Fuse and the Edit title. The package includes a standalone Fusion Fuse and an Edit page Title. No Python installation is needed to use either one.
 
 ## AI Usage Disclaimer
 This project is 100% made with AI. Specifically, GPT-6.3 Astra was used heavily throughout the development of this project. Sorry.
@@ -51,7 +51,11 @@ Choose **Manual** in the Preset menu to select a layout. The standalone Fuse sho
 
 **Three layouts in one clip.** Set Layout to Circular 3D, Morph To Mode to Stack and Morph To Mode 2 to Fan. Begin with both amounts at 0. Animate Morph Amount to 1 while keeping Morph Amount 2 at 0. Then hold the first at 1 and animate Morph Amount 2 to 1. The second slider blends the current result toward the final destination.
 
-**Wave Hover.** Enable this in Motion. Amplitude is a fraction of frame height. Cycles per clip sets speed, with negative values reversing the wave. Waves across items and phase determine how the cards rise in sequence. Damping reduces the displacement with distance from the active position. Use whole cycles for a seamless loop.
+**Style → Scale easing.** Set Active enlargement or Scale falloff above zero to see the effect. At 1 the size change eases into and out of the center. At 0 it follows the original response. This changes neither travel speed nor opacity.
+
+**Wave Hover.** In Motion, enable Wave Hover. Leave **Continuous wave** off to make each card follow a fixed wave along the path. Stopping or reversing the carousel also stops or reverses the vertical movement. Use Waves across items to set the number of waves and Wave phase to shift the peaks. Whole wave counts meet smoothly on closed paths. Amplitude is a fraction of frame height. Damping reduces the displacement away from the active position.
+
+Turn **Continuous wave** on for the original independent hover, including during holds. Wave cycles per clip appears only in this mode. Negative values reverse the wave and whole cycles loop seamlessly.
 
 **Fade at wrap.** Disabled by default. On open paths a card can jump from one end to the other while visible. Turn this on to soften that switch. Intro, Outro and Opacity falloff remain independent. New instances start with zero scale falloff, active enlargement and other style effects.
 

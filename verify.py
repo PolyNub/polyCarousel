@@ -56,9 +56,12 @@ end
 NotifyChanged(controls.Look,{Value=1},0)
 assert(controls.CoverYaw.attrs.IC_Visible and not controls.Straight.attrs.IC_Visible)
 NotifyChanged(controls.Hover,{Value=1},0)
-assert(controls.WaveAmp.attrs.IC_Visible)
+assert(controls.WaveAmp.attrs.IC_Visible and controls.ContinuousWave.attrs.IC_Visible)
+assert(not controls.WaveSpeed.attrs.IC_Visible)
+NotifyChanged(controls.ContinuousWave,{Value=1},0)
+assert(controls.WaveSpeed.attrs.IC_Visible)
 NotifyChanged(controls.Hover,{Value=0},0)
-assert(not controls.WaveAmp.attrs.IC_Visible)
+assert(not controls.WaveAmp.attrs.IC_Visible and not controls.WaveSpeed.attrs.IC_Visible)
 local function make(w,h,r)
  local o=Image({IMG_Like={Width=w,Height=h}})
  o:Fill({R=r,G=.4,B=.5,A=1});return o
@@ -87,8 +90,36 @@ c.Mode=0;c.Hover=1;c.ManualOffset=1;c.WavePhase=90;c.WaveCount=0
 assert(math.abs(card(1,0).y-594)<.001)
 c.Damping=1;assert(math.abs(card(2,0).y-(540+54/math.exp(1)))<.001)
 assert(math.abs(card(1,120).y-card(1,0).y)<.001)
+assert(c.ContinuousWave==0)
+c.WavePhase=0;c.WaveCount=1;c.Damping=0
+assert(card(2,0).y==card(2,15).y)
+local startY=card(2,0).y
+c.Scroll=.5;assert(card(2,0).y<startY and card(2,0).y>540)
+c.Scroll=1;assert(card(3,15).y==startY and card(2,15).y==540)
+c.Scroll=0;c.ManualOffset=0;c.Steps=1
+assert(card(2,0).y==card(2,12).y and card(3,30).y==startY)
+c.ContinuousWave=1;assert(math.abs(card(2,0).y-card(2,12).y)>1)
 assert(visibleFor("Pitch",7) and not visibleFor("Pitch",3))
 assert(visibleFor("StackX",4) and not visibleFor("StackX",2))
+local sc={ZoomActive=.4,Shrink=.2,ScaleEase=1}
+for _,n in ipairs({2,3,5,12}) do
+ local prev=scaleFactor(sc,0,n)
+ assert(prev==1.4)
+ for j=1,100 do
+  local d=n*j/200
+  local v=scaleFactor(sc,d,n)
+  assert(v<=prev and v>0)
+  prev=v
+  sc.ScaleEase=0
+  assert(math.abs(scaleFactor(sc,d,n)-(1+.4*sat(1-d))/(1+.2*d))<1e-9)
+  sc.ScaleEase=1
+ end
+ assert(math.abs(scaleFactor(sc,0,n)-scaleFactor(sc,.00001,n))<1e-8)
+ assert(math.abs(scaleFactor(sc,n/2,n)-scaleFactor(sc,n/2-.00001,n))<1e-8)
+end
+sc.Shrink=0
+assert(scaleFactor(sc,.5,5)==1.2 and scaleFactor(sc,1,5)==1)
+assert(scaleFactor(sc,.99999,5)-1<1e-8)
 local rect=perimeter({{0,1},{1,1},{1,0},{0,0}},200,100)
 local x,y=rect(1/3)
 assert(x==100 and y==50)

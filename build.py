@@ -84,6 +84,7 @@ inputs=[]
 tips=[]
 # New ports use named IDs so saved numeric ports retain their original bindings.
 extras={
+ 'ZoomActive': "ScaleEase|Scale easing|1|0,1|Soften active enlargement and scale falloff. Zero restores the original response",
  'Target': """Morph2|Morph Amount 2|0|0,1|Blend the current result toward a third layout
 Target2|Morph To Mode 2|0|{layouts}|Second destination""".format(layouts=layouts),
  'Pitch': """Turns|Helix turns|1.5|0.25,5|Revolutions along the helix
@@ -104,6 +105,7 @@ RibbonCycles|Ribbon cycles|1|0,5|Waves across the strip
 Straight|Straight length|1|0,4|Length of each straight relative to radius""",
  'Loop': """WrapFade|Fade at wrap|0|check|Fade at the ends of open layouts before cards wrap
 Hover|Wave Hover|0|check|Add a vertical wave to every layout
+ContinuousWave|Continuous wave|0|check|Off follows carousel position and pauses during holds. On keeps hovering independently
 WaveAmp|Wave amplitude|0.05|0,0.5|Peak displacement as a fraction of frame height
 WaveSpeed|Wave cycles per clip|2|-12,12|Use whole cycles for seamless loops. Negative reverses travel
 WaveCount|Waves across items|1|0,8|Phase spread across the entire set
