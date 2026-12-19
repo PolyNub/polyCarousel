@@ -8,6 +8,10 @@ Animate up to 12 images or clips in DaVinci Resolve. Draw a polygon in Fusion an
 
 Designed for Resolve 19+ and tested on Windows with Resolve Studio 21.1.1. The package includes a standalone Fusion Fuse and an Edit page Title. No Python installation is needed to use either one.
 
+## AI Usage Disclaimer
+This project is 100% made with AI. Specifically, GPT-6.3 Astra was used heavily throughout the development of this project. Sorry.
+This was a personal project and only intended for me to use. I'm putting this out there since it's a little mean not having this for everyone.
+
 ## Installation
 
 1. Quit Resolve. Extract the ZIP. Use the row for your OS. Create missing folders.
@@ -81,3 +85,4 @@ Technical references include the [Blackmagic Fusion Fuse SDK](https://documents.
 ## Acknowledgments
 
 The [Carousel tutorial by Sedako](https://www.youtube.com/watch?v=D0NYmZPXUHk) inspired this independent implementation.
+- I did not copy the code from his implementation of the Carousel effect; I just had the AI make something adjacent (or one to one) with the effect.
