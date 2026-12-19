@@ -16,7 +16,7 @@
     Input6 = InstanceInput { SourceOp = "CarouselEngine", Source = "Radius", Name = "Radius Scale", Page = "Layout", },
     Input7 = InstanceInput { SourceOp = "CarouselEngine", Source = "Angle", Name = "Start Angle / Line Angle", Page = "Layout", },
     Input8 = InstanceInput { SourceOp = "CarouselEngine", Source = "Orient", Name = "Orient To Shape", Page = "Layout", },
-    Input9 = InstanceInput { SourceOp = "CarouselEngine", Source = "Tilt", Name = "Ring / sphere tilt", Page = "Layout", },
+    Input9 = InstanceInput { SourceOp = "CarouselEngine", Source = "Tilt", Name = "3D tilt", Page = "Layout", },
     Input10 = InstanceInput { SourceOp = "CarouselEngine", Source = "Face", Name = "Face Camera", Page = "Layout", },
     Input11 = InstanceInput { SourceOp = "CarouselEngine", Source = "Roll", Name = "Card Rotation Z", Page = "Layout", },
     Input12 = InstanceInput { SourceOp = "CarouselEngine", Source = "PerCard", Name = "Rotation Per Card", Page = "Layout", },
@@ -27,7 +27,25 @@
     Input17 = InstanceInput { SourceOp = "CarouselEngine", Source = "Layer", Name = "Reverse Stacking", Page = "Layout", },
     Input18 = InstanceInput { SourceOp = "CarouselEngine", Source = "Morph", Name = "Morph Amount", Page = "Layout", },
     Input19 = InstanceInput { SourceOp = "CarouselEngine", Source = "Target", Name = "Morph To Mode", Page = "Layout", },
+    Morph2 = InstanceInput { SourceOp = "CarouselEngine", Source = "Morph2", Name = "Morph Amount 2", Page = "Layout", },
+    Target2 = InstanceInput { SourceOp = "CarouselEngine", Source = "Target2", Name = "Morph To Mode 2", Page = "Layout", },
     Input20 = InstanceInput { SourceOp = "CarouselEngine", Source = "Pitch", Name = "Helix Pitch", Page = "Layout", },
+    Turns = InstanceInput { SourceOp = "CarouselEngine", Source = "Turns", Name = "Helix turns", Page = "Layout", },
+    CoverYaw = InstanceInput { SourceOp = "CarouselEngine", Source = "CoverYaw", Name = "Side angle", Page = "Layout", },
+    CoverSpread = InstanceInput { SourceOp = "CarouselEngine", Source = "CoverSpread", Name = "Side spread", Page = "Layout", },
+    StackX = InstanceInput { SourceOp = "CarouselEngine", Source = "StackX", Name = "Stack X offset", Page = "Layout", },
+    StackY = InstanceInput { SourceOp = "CarouselEngine", Source = "StackY", Name = "Stack Y offset", Page = "Layout", },
+    StackRot = InstanceInput { SourceOp = "CarouselEngine", Source = "StackRot", Name = "Stack rotation", Page = "Layout", },
+    StackSlide = InstanceInput { SourceOp = "CarouselEngine", Source = "StackSlide", Name = "Stack slide", Page = "Layout", },
+    Oval = InstanceInput { SourceOp = "CarouselEngine", Source = "Oval", Name = "Vertical stretch", Page = "Layout", },
+    FanArc = InstanceInput { SourceOp = "CarouselEngine", Source = "FanArc", Name = "Fan arc", Page = "Layout", },
+    FanTurn = InstanceInput { SourceOp = "CarouselEngine", Source = "FanTurn", Name = "Fan rotation", Page = "Layout", },
+    EightHeight = InstanceInput { SourceOp = "CarouselEngine", Source = "EightHeight", Name = "Crossing height", Page = "Layout", },
+    SpiralTurns = InstanceInput { SourceOp = "CarouselEngine", Source = "SpiralTurns", Name = "Spiral turns", Page = "Layout", },
+    SpiralInner = InstanceInput { SourceOp = "CarouselEngine", Source = "SpiralInner", Name = "Inner radius", Page = "Layout", },
+    RibbonHeight = InstanceInput { SourceOp = "CarouselEngine", Source = "RibbonHeight", Name = "Ribbon height", Page = "Layout", },
+    RibbonCycles = InstanceInput { SourceOp = "CarouselEngine", Source = "RibbonCycles", Name = "Ribbon cycles", Page = "Layout", },
+    Straight = InstanceInput { SourceOp = "CarouselEngine", Source = "Straight", Name = "Straight length", Page = "Layout", },
     Input21 = InstanceInput { SourceOp = "CarouselEngine", Source = "SizeCard", Name = "Card size", Page = "Layout", },
     Input22 = InstanceInput { SourceOp = "CarouselEngine", Source = "Ratio", Name = "Card aspect", Page = "Layout", },
     Input23 = InstanceInput { SourceOp = "CarouselEngine", Source = "Gap", Name = "Spacing", Page = "Layout", },
@@ -37,6 +55,13 @@
     ManualOffset = InstanceInput { SourceOp = "CarouselEngine", Source = "ManualOffset", Name = "Animate Offset", Page = "Motion", },
     Input27 = InstanceInput { SourceOp = "CarouselEngine", Source = "Scroll", Name = "Offset (Cards)", Page = "Motion", },
     Input28 = InstanceInput { SourceOp = "CarouselEngine", Source = "Loop", Name = "Loop", Page = "Motion", },
+    WrapFade = InstanceInput { SourceOp = "CarouselEngine", Source = "WrapFade", Name = "Fade at wrap", Page = "Motion", },
+    Hover = InstanceInput { SourceOp = "CarouselEngine", Source = "Hover", Name = "Wave Hover", Page = "Motion", },
+    WaveAmp = InstanceInput { SourceOp = "CarouselEngine", Source = "WaveAmp", Name = "Wave amplitude", Page = "Motion", },
+    WaveSpeed = InstanceInput { SourceOp = "CarouselEngine", Source = "WaveSpeed", Name = "Wave cycles per clip", Page = "Motion", },
+    WaveCount = InstanceInput { SourceOp = "CarouselEngine", Source = "WaveCount", Name = "Waves across items", Page = "Motion", },
+    WavePhase = InstanceInput { SourceOp = "CarouselEngine", Source = "WavePhase", Name = "Wave phase", Page = "Motion", },
+    Damping = InstanceInput { SourceOp = "CarouselEngine", Source = "Damping", Name = "Wave damping", Page = "Motion", },
     Input29 = InstanceInput { SourceOp = "CarouselEngine", Source = "Stagger", Name = "Stagger (Frames/Image)", Page = "Motion", },
     Input30 = InstanceInput { SourceOp = "CarouselEngine", Source = "EnterScale", Name = "Start Size", Page = "Motion", },
     Input31 = InstanceInput { SourceOp = "CarouselEngine", Source = "EnterY", Name = "Start Offset Y", Page = "Motion", },
@@ -218,7 +243,7 @@
 |Layout|Radius Scale|Scale circular paths|
 |Layout|Start Angle / Line Angle|Degrees|
 |Layout|Orient To Shape|Rotate along the wheel|
-|Layout|Ring / sphere tilt|Degrees from horizontal|
+|Layout|3D tilt|Degrees from horizontal|
 |Layout|Face Camera|Keep projected ring cards flat|
 |Layout|Card Rotation Z|Rotate all cards|
 |Layout|Rotation Per Card|Additional degrees per index|
@@ -229,7 +254,25 @@
 |Layout|Reverse Stacking|Draw distant cards last|
 |Layout|Morph Amount|Blend toward target layout|
 |Layout|Morph To Mode|Destination geometry|
+|Layout|Morph Amount 2|Blend the current result toward a third layout|
+|Layout|Morph To Mode 2|Second destination|
 |Layout|Helix Pitch|Vertical spread|
+|Layout|Helix turns|Revolutions along the helix|
+|Layout|Side angle|Cover Flow side rotation in degrees|
+|Layout|Side spread|Pitch between neighboring side cards|
+|Layout|Stack X offset|Horizontal step in card widths|
+|Layout|Stack Y offset|Vertical step in card heights|
+|Layout|Stack rotation|Rotation per step in degrees|
+|Layout|Stack slide|Side excursion during a transition|
+|Layout|Vertical stretch|Vertical radius multiplier|
+|Layout|Fan arc|Total spread in degrees|
+|Layout|Fan rotation|How closely cards follow the fan|
+|Layout|Crossing height|Figure eight lobe height|
+|Layout|Spiral turns|Turns between inner and outer radius|
+|Layout|Inner radius|Inner radius relative to outer|
+|Layout|Ribbon height|Amplitude in card heights|
+|Layout|Ribbon cycles|Waves across the strip|
+|Layout|Straight length|Length of each straight relative to radius|
 |Layout|Card size|Longest edge in fractions of the shorter frame dimension|
 |Layout|Card aspect|Width divided by height|
 |Layout|Spacing|Center pitch in card units|
@@ -239,6 +282,13 @@
 |Motion|Animate Offset|Use only Offset (Cards) for carousel position. Turn off to resume automatic travel|
 |Motion|Offset (Cards)|Drag or keyframe in card units. Fractional values move between cards|
 |Motion|Loop|Turn off to travel to the last item once|
+|Motion|Fade at wrap|Fade at the ends of open layouts before cards wrap|
+|Motion|Wave Hover|Add a vertical wave to every layout|
+|Motion|Wave amplitude|Peak displacement as a fraction of frame height|
+|Motion|Wave cycles per clip|Use whole cycles for seamless loops. Negative reverses travel|
+|Motion|Waves across items|Phase spread across the entire set|
+|Motion|Wave phase|Starting phase in degrees|
+|Motion|Wave damping|Attenuate the wave with distance from the active position|
 |Motion|Stagger (Frames/Image)|Delay each entrance and exit|
 |Motion|Start Size|Size during intro and outro|
 |Motion|Start Offset Y|Vertical entrance displacement|

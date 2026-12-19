@@ -5,11 +5,25 @@ FuRegisterClass("OrbitCarousel", CT_Tool, {
 local min,max,abs,cos,sin,floor,pi=math.min,math.max,math.abs,math.cos,math.sin,math.floor,math.pi
 local function sat(t) return max(0,min(t,1)) end
 local function mix(a,b,t) return a+(b-a)*t end
+-- Mode numbers are persisted in .setting files. Append new modes only.
+local presetModes={2,1,3,4,0,0}
+local shownFor={
+ Radius={3,5,6,7,8,9,10,11,13},Angle={0,1,3,5,6,7,8,9,10,11,12,13},
+ Orient={5},Tilt={3,6,7},Face={3,6,7},Pitch={7},Turns={7},Oval={3,5,6},
+ CoverYaw={2},CoverSpread={2},StackX={4},StackY={4},StackRot={4},StackSlide={4},
+ FanArc={9},FanTurn={9},EightHeight={10},SpiralTurns={11},SpiralInner={11},
+ RibbonHeight={12},RibbonCycles={12},Straight={13},VertexCount={8}
+}
+local waveFields={WaveAmp=true,WaveSpeed=true,WaveCount=true,WavePhase=true,Damping=true}
+local function visibleFor(id,mode)
+ for _,m in ipairs(shownFor[id]) do if m==mode then return true end end
+ return false
+end
 function Create()
  controls={}; media={}; labels={}
  self:AddInput(banner,"Brand",{LINKID_DataType="Text",INPID_InputControl="LabelControl",
   LBLC_MultiLine=true,IC_NoLabel=true,IC_NoReset=true,INP_External=false,INP_Passive=true,IC_ControlPage=-1})
- vertices={}; pathMode=2; pathTarget=7; pathCount=5
+ vertices={}; pathMode=2; pathLook=0; pathCount=5
  polygon=self:AddInput("Polygon Path","PolygonPath",{LINKID_DataType="Image",LINK_Main=26,INP_Required=false})
  canvas=self:AddInput("Canvas","Canvas",{LINKID_DataType="Image",LINK_Main=1})
  for i=1,12 do
@@ -32,7 +46,10 @@ function Create()
      a.INPID_InputControl="ComboControl"; a.INP_Integer=true
      for item in s[5]:gmatch("[^,]+") do table.insert(a,{CCS_AddString=item}) end
     end
-    if s[2]=="Mode" or s[2]=="Target" or s[2]=="VertexCount" then a.INP_DoNotifyChanged=true end
+    local id=s[2]
+    if id=="Mode" or id=="Look" or id=="VertexCount" or id=="Hover" then a.INP_DoNotifyChanged=true end
+    if shownFor[id] then a.IC_Visible=visibleFor(id,2) end
+    if waveFields[id] then a.IC_Visible=false end
     if s[2]=="VertexCount" then a.INP_Integer=true;a.IC_Visible=false end
     controls[s[2]]=self:AddInput(s[3],s[2],a)
    end
@@ -51,11 +68,19 @@ end
 function NotifyChanged(inp,param,time)
  if not param or not controls then return end
  if inp==controls.Mode then pathMode=param.Value
- elseif inp==controls.Target then pathTarget=param.Value
+ elseif inp==controls.Look then pathLook=param.Value
+ elseif inp==controls.Hover then
+  for id in pairs(waveFields) do
+   if controls[id] then controls[id]:SetAttrs({IC_Visible=param.Value==1}) end
+  end
+  return
  elseif inp==controls.VertexCount then pathCount=param.Value
  else return end
- local show=pathMode==8 or pathTarget==8
- if controls.VertexCount then controls.VertexCount:SetAttrs({IC_Visible=show}) end
+ local mode=presetModes[pathLook] or pathMode
+ local show=mode==8
+ for id in pairs(shownFor) do
+  if controls[id] then controls[id]:SetAttrs({IC_Visible=visibleFor(id,mode)}) end
+ end
  for i,v in ipairs(vertices) do
   local visible=show and i<=pathCount
   v:SetAttrs({IC_Visible=visible,PC_Visible=visible})
@@ -154,7 +179,31 @@ local function path(mode,d,n,i,c,w,h)
  local a=2*pi*d/n+math.rad(c.Angle)
  local r=max(w,h)*c.Gap*c.Radius*max(.8,n/(2*pi))
  local x,y,z,rot,yaw,alpha=0,0,-abs(d),0,0,sat((n/2-abs(d))*2)
- if mode==8 then
+ if mode==9 then
+  local theta=math.rad(c.FanArc)*d/n
+  local turn=math.rad(c.Angle)
+  local u,v=r*sin(theta),r*(cos(theta)-1)
+  x=u*cos(turn)-v*sin(turn);y=u*sin(turn)+v*cos(turn)
+  rot=turn-theta*c.FanTurn
+ elseif mode==10 then
+  x=r*sin(a); y=r*c.EightHeight*sin(2*a); z=cos(a);alpha=1
+ elseif mode==11 then
+  local t=d/n+.5
+  local theta=2*pi*t*c.SpiralTurns+math.rad(c.Angle)
+  local radius=r*mix(c.SpiralInner,1,t)
+  x=radius*cos(theta);y=radius*sin(theta)
+ elseif mode==12 then
+  x=d*w*c.Gap;y=h*c.RibbonHeight*sin(2*pi*d*c.RibbonCycles/n+math.rad(c.Angle))
+ elseif mode==13 then
+  -- Arc length on a stadium with two semicircles and two straight runs.
+  local L=c.Straight
+  local u=(a/(2*pi)%1)*(2*L+2*pi)
+  if u<L then x=u-L/2;y=1
+  elseif u<L+pi then x=L/2+sin(u-L);y=cos(u-L)
+  elseif u<2*L+pi then x=L/2-(u-L-pi);y=-1
+  else local t=u-2*L-pi;x=-L/2-sin(t);y=-cos(t) end
+  x=x*r;y=y*r;alpha=1
+ elseif mode==8 then
   x,y=c.polygonAt(d/n+c.Angle/360)
   x=x*c.Radius;y=y*c.Radius;alpha=1
  elseif mode<=1 then
@@ -162,10 +211,10 @@ local function path(mode,d,n,i,c,w,h)
   local pitch=(mode==0 and w or h)*c.Gap
   x=d*pitch*cos(b); y=d*pitch*sin(b)
  elseif mode==2 then
-  x=w*c.Gap*(d*.49+.32*max(-1,min(d,1))); yaw=-max(-1,min(d,1))*.99
+  x=w*c.Gap*(d*c.CoverSpread+.32*max(-1,min(d,1))); yaw=-max(-1,min(d,1))*math.rad(c.CoverYaw)
  elseif mode==4 then
-  x=w*c.Gap*(.14*d+sin(pi*max(-1,min(1,d)))*.42)
-  y=-h*.09*abs(d); rot=-.075*d
+  x=w*c.Gap*(c.StackX*d+sin(pi*max(-1,min(1,d)))*c.StackSlide)
+  y=h*c.StackY*abs(d); rot=math.rad(c.StackRot)*d
  elseif mode==5 then
   x=r*sin(a); y=-r*cos(a); z=cos(a); rot=a*c.Orient; alpha=1
  else
@@ -173,11 +222,13 @@ local function path(mode,d,n,i,c,w,h)
   local b=0
   if mode==6 then b=math.asin((2*i-1)/n-1); a=a+i*2.399963-2*pi*(i-1)/n end
   local v=r*sin(b)
-  if mode==7 then v=d*h*c.Pitch*.52; a=a*1.5 else alpha=1 end
+  if mode==7 then v=d*h*c.Pitch*.52; a=a*c.Turns else alpha=1 end
   x=r*sin(a)*cos(b); z=cos(a)*cos(b)
   y=v*cos(t)-r*z*sin(t); z=z*cos(t)+v/max(1,r)*sin(t)
   yaw=(1-c.Face)*math.asin(sin(a))*.93
  end
+ if mode==3 or mode==5 or mode==6 then y=y*c.Oval end
+ if c.WrapFade==0 then alpha=1 end
  return {x,y,z,rot,yaw,alpha}
 end
 local function layout(c,items,W,H,f,len)
@@ -188,16 +239,24 @@ local function layout(c,items,W,H,f,len)
  local phase=2*pi*f/len
  for i,item in ipairs(items) do
   local d=(i-1-pos+n/2)%n-n/2
-  if n==1 and c.Mode~=8 and not (c.Morph>0 and c.Target==8) then d=0 end
+  if n==1 and c.Mode~=8 and not (c.Morph>0 and c.Target==8) and not (c.Morph2>0 and c.Target2==8) then d=0 end
   local dist=n==1 and 0 or abs(d); local active=sat(1-dist)
   local P=path(c.Mode,d,n,i,c,w,h)
   if c.Morph>0 then
    local Q=path(c.Target,d,n,i,c,w,h)
    for k=1,6 do P[k]=mix(P[k],Q[k],c.Morph) end
   end
+  if c.Morph2>0 then
+   local Q=path(c.Target2,d,n,i,c,w,h)
+   for k=1,6 do P[k]=mix(P[k],Q[k],c.Morph2) end
+  end
   local function jitter(k) return 2*((sin(item.id*91+c.NoiseSeed*17+k)*11345.32)%1)-1 end
   local x=W*c.CX+P[1]+s*c.Drift*sin(phase)+w*c.JPos*jitter(1)
   local y=H*c.CY+P[2]+s*c.Drift*cos(phase)+w*c.JPos*jitter(2)
+  if c.Hover==1 and c.WaveAmp>0 then
+   local angle=phase*c.WaveSpeed+math.rad(c.WavePhase)+2*pi*(i-1)*c.WaveCount/n
+   y=y+H*c.WaveAmp*math.exp(-dist*c.Damping)*sin(angle)
+  end
   local dx,dy=W*c.PX-x,H*c.PY-y
   local near=sat(1-math.sqrt(dx*dx+dy*dy)/(s*c.Reach))
   x=x+dx*near*c.Pull; y=y+dy*near*c.Pull
@@ -520,7 +579,7 @@ function Process(req)
  local base=canvas:GetValue(req)
  if not base then out:Set(req,nil); return end
  local c=settings(req)
- if c.Mode==8 or (c.Morph>0 and c.Target==8) then
+ if c.Mode==8 or (c.Morph>0 and c.Target==8) or (c.Morph2>0 and c.Target2==8) then
   local mask=polygon:GetValue(req)
   local pts=mask and contour(mask)
   if not pts then

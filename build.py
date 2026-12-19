@@ -1,16 +1,17 @@
 from pathlib import Path
 import json,zipfile,base64
 logo="<center><img width='288' height='105' src='data:image/png;base64,"+base64.b64encode(Path("polyCarousel-logo.png").read_bytes()).decode()+"'/></center>"
-spec="""Layout
+layouts="Linear horizontal,Linear vertical,Cover Flow,Circular 3D,Stack,Circular 2D,3D Sphere,Helix 3D,Polygon Path,Fan,Figure Eight,Spiral,Sine Ribbon,Racetrack"
+spec=f"""Layout
 Look|Preset|0|Manual,Clean Cover Flow,Social Reel Vertical,Product Showcase Ring,Photo Stack,Logo Wall Scroll,Testimonials|Choose Manual to use the layout selector. Looks apply offsets to styling.
-Mode|Layout|2|Linear horizontal,Linear vertical,Cover Flow,Circular 3D,Stack,Circular 2D,3D Sphere,Helix 3D,Polygon Path|Select a path in Manual mode
+Mode|Layout|2|{layouts}|Select a path in Manual mode
 CX|Center X|0.5|0,1|Horizontal origin
 CY|Center Y|0.5|0,1|Vertical origin
 ImageScale|Image Size|1|0.05,2|Scale without changing spacing
 Radius|Radius Scale|1|0,2|Scale circular paths
 Angle|Start Angle / Line Angle|0|-180,180|Degrees
 Orient|Orient To Shape|0|check|Rotate along the wheel
-Tilt|Ring / sphere tilt|18|-90,90|Degrees from horizontal
+Tilt|3D tilt|18|-90,90|Degrees from horizontal
 Face|Face Camera|0|check|Keep projected ring cards flat
 Roll|Card Rotation Z|0|-180,180|Rotate all cards
 PerCard|Rotation Per Card|0|-90,90|Additional degrees per index
@@ -20,7 +21,7 @@ JRot|Jitter Rotation|0|0,90|In degrees
 JScale|Jitter Scale|0|0,0.8|Fraction of size
 Layer|Reverse Stacking|0|check|Draw distant cards last
 Morph|Morph Amount|0|0,1|Blend toward target layout
-Target|Morph To Mode|7|Linear horizontal,Linear vertical,Cover Flow,Circular 3D,Stack,Circular 2D,3D Sphere,Helix 3D,Polygon Path|Destination geometry
+Target|Morph To Mode|7|{layouts}|Destination geometry
 Pitch|Helix Pitch|1|-2,2|Vertical spread
 SizeCard|Card size|0.52|0.1,1.5|Longest edge in fractions of the shorter frame dimension
 Ratio|Card aspect|1.33|0.3,3|Width divided by height
@@ -51,9 +52,9 @@ Line|Border width|0|0,0.1|Fraction of the smaller edge
 Edge|Border|1,1,1|rgb|Border color
 Shade|Drop shadow|0|0,1|Shadow strength
 FadeAway|Opacity falloff|0|0,1|Reduce opacity per slot
-Shrink|Scale falloff|0.15|0,0.8|Reduce size per slot
+Shrink|Scale falloff|0|0,0.8|Reduce size per slot
 Mirror|Reflection|0|0,1|Faded reflection beneath the card
-ZoomActive|Active enlargement|0.37|0,1|Extra size at center
+ZoomActive|Active enlargement|0|0,1|Extra size at center
 LightActive|Active brightness|0|0,1|Extra gain at center
 DimAway|Inactive dim|0|0,1|Darken neighbors
 MonoAway|Inactive desaturation|0|0,1|Remove color from neighbors
@@ -81,9 +82,39 @@ q=json.dumps
 defs=[]
 inputs=[]
 tips=[]
+# New ports use named IDs so saved numeric ports retain their original bindings.
+extras={
+ 'Target': """Morph2|Morph Amount 2|0|0,1|Blend the current result toward a third layout
+Target2|Morph To Mode 2|0|{layouts}|Second destination""".format(layouts=layouts),
+ 'Pitch': """Turns|Helix turns|1.5|0.25,5|Revolutions along the helix
+CoverYaw|Side angle|56.7228217|0,85|Cover Flow side rotation in degrees
+CoverSpread|Side spread|0.49|0.05,1.5|Pitch between neighboring side cards
+StackX|Stack X offset|0.14|-1,1|Horizontal step in card widths
+StackY|Stack Y offset|-0.09|-1,1|Vertical step in card heights
+StackRot|Stack rotation|-4.29718346|-45,45|Rotation per step in degrees
+StackSlide|Stack slide|0.42|0,1.5|Side excursion during a transition
+Oval|Vertical stretch|1|0.05,3|Vertical radius multiplier
+FanArc|Fan arc|100|5,330|Total spread in degrees
+FanTurn|Fan rotation|1|0,1|How closely cards follow the fan
+EightHeight|Crossing height|0.5|0,1.5|Figure eight lobe height
+SpiralTurns|Spiral turns|1.5|0.25,5|Turns between inner and outer radius
+SpiralInner|Inner radius|0.2|0,1|Inner radius relative to outer
+RibbonHeight|Ribbon height|0.55|0,2|Amplitude in card heights
+RibbonCycles|Ribbon cycles|1|0,5|Waves across the strip
+Straight|Straight length|1|0,4|Length of each straight relative to radius""",
+ 'Loop': """WrapFade|Fade at wrap|0|check|Fade at the ends of open layouts before cards wrap
+Hover|Wave Hover|0|check|Add a vertical wave to every layout
+WaveAmp|Wave amplitude|0.05|0,0.5|Peak displacement as a fraction of frame height
+WaveSpeed|Wave cycles per clip|2|-12,12|Use whole cycles for seamless loops. Negative reverses travel
+WaveCount|Waves across items|1|0,8|Phase spread across the entire set
+WavePhase|Wave phase|0|-360,360|Starting phase in degrees
+Damping|Wave damping|0|0,5|Attenuate the wave with distance from the active position"""
+}
+new_ids={line.split('|')[0] for block in extras.values() for line in block.splitlines()}
+spec='\n'.join(row+('\n'+extras[row.split('|')[0]] if row.split('|')[0] in extras else '') for row in spec.splitlines())
 def publish(id,label,src='CarouselEngine',port=None):
     # Keep existing published IDs stable when inserting the new motion switch.
-    key=id if id in ('ManualOffset','VertexCount') else 'Input'+str(1+sum(x.startswith('Input') for x in inputs))
+    key=id if id in new_ids or id in ('ManualOffset','VertexCount') else 'Input'+str(1+sum(x.startswith('Input') for x in inputs))
     inputs.append(f'{key} = InstanceInput {{ SourceOp = "{src}", Source = "{port or id}", Name = "{label}", Page = "{page}", }},')
 spec+='\nLayout\nVertexCount|Polygon vertices|5|3,12|Drag points in Fusion or connect a solid Polygon to Polygon Path'
 spec+='\nItems'
@@ -142,6 +173,6 @@ Path('polyCarousel.setting').write_text(setting)
 Path('polyCarousel.fuse').write_text('local banner = [['+logo+']]\nlocal specs = {\n'+'\n'.join(defs)+'\n}\n'+Path('engine.lua').read_text())
 Path('Source.md').write_text('# polyCarousel.setting\n\n```lua\n'+setting+'```\n\n## Inspector reference\n\n|Page|Control|Help|\n|---|---|---|\n'+'\n'.join(tips))
 with zipfile.ZipFile('polyCarousel.zip','w',zipfile.ZIP_DEFLATED) as z:
-    for f in ['polyCarousel.setting','polyCarousel.fuse','Source.md','README.md','engine.lua','build.py','verify.py','polyCarousel-logo.png']:
+    for f in ['polyCarousel.setting','polyCarousel.fuse','Source.md','README.md','LICENSE','engine.lua','build.py','verify.py','polyCarousel-logo.png']:
         z.write(f)
 

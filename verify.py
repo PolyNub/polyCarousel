@@ -16,7 +16,9 @@ local values={}
 self={AddControlPage=function() end,AddInput=function(_,name,id,a)
  assert(not inputs[id],id)
  inputs[id]=true
- return {GetValue=function()
+ return {attrs=a,SetAttrs=function(obj,attrs)
+  for k,v in pairs(attrs) do obj.attrs[k]=v end
+ end,GetValue=function()
   if a.LINKID_DataType=="Image" or a.LINKID_DataType=="Mask" then return values[id] end
   if a.LINKID_DataType=="Point" then return {X=a.INP_DefaultX,Y=a.INP_DefaultY} end
   return {Value=values[id] or a.INP_Default}
@@ -42,6 +44,21 @@ function Image(a)
 end
 ''' + Path('polyCarousel.fuse').read_text()+'''
 Create()
+assert(not controls.Pitch.attrs.IC_Visible)
+for mode=0,13 do
+ NotifyChanged(controls.Mode,{Value=mode},0)
+ assert(controls.Pitch.attrs.IC_Visible==(mode==7))
+ assert(controls.VertexCount.attrs.IC_Visible==(mode==8))
+ assert(vertices[1].attrs.PC_Visible==(mode==8))
+ assert(controls.StackRot.attrs.IC_Visible==(mode==4))
+ assert(controls.Straight.attrs.IC_Visible==(mode==13))
+end
+NotifyChanged(controls.Look,{Value=1},0)
+assert(controls.CoverYaw.attrs.IC_Visible and not controls.Straight.attrs.IC_Visible)
+NotifyChanged(controls.Hover,{Value=1},0)
+assert(controls.WaveAmp.attrs.IC_Visible)
+NotifyChanged(controls.Hover,{Value=0},0)
+assert(not controls.WaveAmp.attrs.IC_Visible)
 local function make(w,h,r)
  local o=Image({IMG_Like={Width=w,Height=h}})
  o:Fill({R=r,G=.4,B=.5,A=1});return o
@@ -49,7 +66,29 @@ end
 values.Canvas=make(64,36,0)
 local defaults=settings({})
 for _,key in ipairs({"Corners","Line","Shade","FadeAway","Mirror","LightActive","DimAway","MonoAway"}) do assert(defaults[key]==0,key) end
-assert(defaults.ZoomActive==.37 and defaults.Shrink==.15)
+assert(defaults.ZoomActive==0 and defaults.Shrink==0 and defaults.WrapFade==0)
+local c=settings({})
+local items={{id=1},{id=2},{id=3},{id=4}}
+local function card(i,t)
+ for _,b in ipairs(layout(c,items,1920,1080,t,120)) do if b.id==i then return b end end
+end
+for _,m in ipairs({0,1,2,4,7,9,11,12}) do
+ c.Mode=m;c.WrapFade=0;assert(card(3,0).a==1)
+ c.WrapFade=1;assert(card(3,0).a==0)
+end
+c.WrapFade=0;c.Intro=8;assert(card(1,0).a==0);c.Intro=0
+c.Mode=0;c.Target=1;c.Target2=10
+local h=card(2,0);assert(h.x>960 and h.y==540)
+c.Morph=1;local v=card(2,0);assert(math.abs(v.x-960)<1e-4 and v.y>540)
+c.Morph2=1;local third=card(2,0)
+c.Mode=10;c.Morph=0;c.Morph2=0
+local direct=card(2,0);assert(math.abs(third.x-direct.x)+math.abs(third.y-direct.y)<1e-5)
+c.Mode=0;c.Hover=1;c.ManualOffset=1;c.WavePhase=90;c.WaveCount=0
+assert(math.abs(card(1,0).y-594)<.001)
+c.Damping=1;assert(math.abs(card(2,0).y-(540+54/math.exp(1)))<.001)
+assert(math.abs(card(1,120).y-card(1,0).y)<.001)
+assert(visibleFor("Pitch",7) and not visibleFor("Pitch",3))
+assert(visibleFor("StackX",4) and not visibleFor("StackX",2))
 local rect=perimeter({{0,1},{1,1},{1,0},{0,0}},200,100)
 local x,y=rect(1/3)
 assert(x==100 and y==50)
@@ -78,7 +117,7 @@ for _,i in ipairs({1,2,4,6,12}) do
  values["Item"..i]=make(8+i,10,i/12)
  values["Title"..i]=make(24,12,1)
 end
-for mode=0,8 do
+for mode=0,13 do
  values.Mode=mode
  for direction=0,1 do for step=0,1 do for curve=0,4 do
   values.Travel=direction;values.Steps=step;values.Curve=curve
@@ -96,7 +135,7 @@ for mode=0,8 do
   assert(visible>1)
  end end end
 end
-values.PolygonPath=mask; Process({}); assert(values.result)
+values.Mode=8;values.PolygonPath=mask; Process({}); assert(values.result)
 values.PolygonPath=nil
 values.Canvas=make(36,64,0)
 values.Now=23;values.Labels=1;values.Shutter=1;values.FocusBlur=6;values.Mirror=.2
@@ -117,4 +156,4 @@ for k,v in pairs(g.Tools.CarouselEngine.Inputs) do
  if v.SourceOp then assert(g.Tools[v.SourceOp]) end
 end
 ''')
-print('Lua parse, references, style, polygon contour, 180 loop and timing cases, empty canvas and 7 portrait renders passed')
+print('Lua parse, references, style, polygon contour, wave, morph, fade, 280 loop and timing cases, empty canvas and 7 portrait renders passed')
